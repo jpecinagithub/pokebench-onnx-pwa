@@ -48,8 +48,16 @@ main { padding: 1.5rem 1.25rem 3rem; display: grid; gap: 1.25rem; }
 .tab {
   border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
   padding: .55rem 1rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: .95rem;
+  transition: transform .08s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
 }
-.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tab:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(15, 23, 42, .15); }
+.tab:active { transform: translateY(1px) scale(.97); box-shadow: inset 0 2px 6px rgba(15, 23, 42, .25); }
+.tab[aria-selected="false"] { opacity: .75; }
+.tab[aria-selected="true"] {
+  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .55), 0 4px 10px rgba(37, 99, 235, .35);
+}
+.tab[aria-selected="true"]::before { content: "✓ "; }
 .scenario h3 { margin-bottom: .2rem; font-size: 1.35rem; }
 .subtitle { color: var(--muted); margin-top: 0; font-style: italic; }
 .versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: stretch; margin: 1.25rem 0; }
@@ -70,7 +78,21 @@ main { padding: 1.5rem 1.25rem 3rem; display: grid; gap: 1.25rem; }
 .btn {
   font: inherit; cursor: pointer; border-radius: 999px; padding: .6rem 1.2rem;
   border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+  transition: transform .08s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
 }
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, .18); }
+.btn:active:not(:disabled) {
+  transform: translateY(2px) scale(.97);
+  box-shadow: inset 0 3px 8px rgba(15, 23, 42, .35);
+}
+.btn:focus-visible, .tab:focus-visible { outline: 3px solid rgba(245, 158, 11, .8); outline-offset: 2px; }
+/* Último botón usado: anillo ámbar y marca ✓; el otro queda atenuado. */
+.btn.last-used {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .65), 0 4px 10px rgba(15, 23, 42, .2);
+  font-weight: 700;
+}
+.btn.last-used::before { content: "✓ "; }
+.run-row.has-last-used .btn:not(.last-used) { opacity: .65; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .btn-ghost { background: transparent; border-color: rgba(255,255,255,.6); color: #fff; }
 .btn-small { padding: .4rem .9rem; font-size: .9rem; }

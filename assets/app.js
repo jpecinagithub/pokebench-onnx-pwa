@@ -193,8 +193,17 @@ async function init() {
     els.chosenWhy.textContent = "Revisa que la página se sirve por HTTP (no como archivo suelto) y recarga.";
   }
 
-  els.runBtn.addEventListener("click", runInference);
+  function markLastUsed(btn) {
+    for (const b of [els.runBtn, els.randomHpBtn]) {
+      const used = b === btn;
+      b.classList.toggle("last-used", used);
+      b.setAttribute("aria-pressed", used ? "true" : "false");
+    }
+    els.runBtn.closest(".run-row").classList.add("has-last-used");
+  }
+  els.runBtn.addEventListener("click", () => { markLastUsed(els.runBtn); runInference(); });
   els.randomHpBtn.addEventListener("click", () => {
+    markLastUsed(els.randomHpBtn);
     // Cambia la entrada (las dos vidas) para que se vea cómo reacciona la red:
     // con la misma entrada, el resultado es siempre idéntico.
     els.myHpRange.value = 5 + Math.floor(Math.random() * 96);
