@@ -10,6 +10,7 @@ let session = null;
 let data = null;
 let current = 0;
 let deferredInstall = null;
+let runCount = 0;
 
 function $(id) { return document.getElementById(id); }
 
@@ -77,6 +78,9 @@ async function runInference() {
   };
 
   els.runBtn.disabled = true;
+  const originalLabel = els.runBtn.textContent;
+  els.runBtn.textContent = "Calculando…";
+  els.runInfo.textContent = "Ejecutando la red en tu dispositivo…";
   try {
     const t0 = performance.now();
     const out = await session.run(feeds);
@@ -89,6 +93,7 @@ async function runInference() {
     setStatus("Error al ejecutar el modelo: " + err.message, true);
   } finally {
     els.runBtn.disabled = false;
+    els.runBtn.textContent = originalLabel;
   }
 }
 
@@ -105,9 +110,18 @@ function renderDecision(scenario, probabilities, value, ms) {
       : "(posición más o menos igualada)";
   els.factLatency.textContent = ms < 10 ? ms.toFixed(1) + " ms" : Math.round(ms) + " ms";
   const sum = probabilities.reduce((a, b) => a + b, 0);
+  runCount += 1;
   els.runInfo.textContent =
-    "Inferencia local en " + ms.toFixed(1) + " ms · las probabilidades suman " +
-    (sum * 100).toFixed(1) + " %.";
+    "✓ Inferencia nº " + runCount + " ejecutada en " + ms.toFixed(1) +
+    " ms · las probabilidades suman " + (sum * 100).toFixed(1) +
+    " %. Con la misma situación, la red siempre decide lo mismo: es determinista.";
+  // Destello visible para que se note que el cálculo se ha repetido,
+  // aunque el resultado sea idéntico.
+  for (const el of [els.actions, els.runInfo]) {
+    el.classList.remove("flash");
+    void el.offsetWidth; // reinicia la animación
+    el.classList.add("flash");
+  }
 
   els.actions.innerHTML = "";
   scenario.actions.forEach((a, i) => {

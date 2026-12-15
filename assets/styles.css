@@ -108,3 +108,11 @@ code { background: #f1f5f9; padding: .1rem .35rem; border-radius: 6px; }
   .action { grid-template-columns: 1fr 56px; }
   .action .track { grid-column: 1 / -1; order: 3; }
 }
+
+@keyframes flash-ring {
+  0% { box-shadow: 0 0 0 3px rgba(37, 99, 235, .55); }
+  100% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0); }
+}
+.flash { animation: flash-ring .9s ease-out; border-radius: 12px; }
+#runInfo.flash { padding: .15rem .4rem; }
+.btn:disabled { opacity: .65; cursor: wait; }

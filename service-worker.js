@@ -2,7 +2,7 @@
 
 /* Cache-first: tras la primera carga, la PWA (modelo incluido) funciona offline. */
 
-const CACHE = "pokebench-onnx-v1";
+const CACHE = "pokebench-onnx-v2";
 const ASSETS = [
   ".",
   "index.html",
