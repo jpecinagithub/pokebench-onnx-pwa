@@ -152,7 +152,7 @@ async function init() {
     "oppName", "oppTypes", "myHpBar", "oppHpBar", "myHpText", "oppHpText",
     "myStatus", "oppStatus", "myHpRange", "oppHpRange", "myHpOut", "oppHpOut",
     "resetHp", "chosenAction", "chosenWhy", "valueOut", "valueHint", "actions",
-    "runBtn", "runInfo",
+    "runBtn", "runInfo", "randomHpBtn",
   ]) els[id] = $(id);
 
   try {
@@ -194,6 +194,14 @@ async function init() {
   }
 
   els.runBtn.addEventListener("click", runInference);
+  els.randomHpBtn.addEventListener("click", () => {
+    // Cambia la entrada (las dos vidas) para que se vea cómo reacciona la red:
+    // con la misma entrada, el resultado es siempre idéntico.
+    els.myHpRange.value = 5 + Math.floor(Math.random() * 96);
+    els.oppHpRange.value = 5 + Math.floor(Math.random() * 96);
+    updateHpDisplay();
+    runInference();
+  });
   let debounce = null;
   for (const range of [els.myHpRange, els.oppHpRange]) {
     range.addEventListener("input", () => {
