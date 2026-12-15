@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <meta name="description" content="Laboratorio educativo: el modelo PokeBench-Ref convertido a ONNX decide en tu navegador, sin servidor.">
+  <title>PokeBench en ONNX · Laboratorio de decisiones</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Laboratorio educativo · Inferencia local</p>
+      <h1>Una red de 442 KB decidiendo en tu navegador</h1>
+      <p class="lead">
+        <strong>ONNX</strong> es un formato estándar para guardar una red neuronal ya entrenada y ejecutarla
+        fuera del programa que la creó: aquí, el modelo PokeBench-Ref —entrenado con PyTorch— se ha
+        convertido a ONNX y decide <em>en tu propio dispositivo</em>, sin enviar nada a ningún servidor.
+      </p>
+      <div class="hero-actions">
+        <button id="installBtn" class="btn btn-ghost" hidden>Instalar como app (PWA)</button>
+        <span id="runtimeStatus" class="status" role="status">Cargando el motor ONNX…</span>
+      </div>
+      <dl class="facts" aria-label="Datos del modelo">
+        <div><dt>Modelo ONNX</dt><dd id="factModelSize">—</dd></div>
+        <div><dt>Parámetros</dt><dd>107.336</dd></div>
+        <div><dt>Entrada</dt><dd>351 números</dd></div>
+        <div><dt>Salida</dt><dd>9 acciones</dd></div>
+        <div><dt>Latencia aquí</dt><dd id="factLatency">—</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="escenarioTitulo">
+      <div class="card-head">
+        <h2 id="escenarioTitulo">1 · Elige una situación de combate</h2>
+        <p>
+          No necesitas saber jugar: cada escenario viene explicado. Son situaciones preparadas y
+          convertidas a los 351 números que la red espera, usando el codificador original de PokeBench.
+          Esto <strong>no es el juego completo</strong>: es un laboratorio para ver cómo decide el modelo.
+        </p>
+      </div>
+      <div id="scenarioTabs" class="tabs" role="tablist" aria-label="Escenarios"></div>
+
+      <article class="scenario">
+        <h3 id="scenarioTitle">—</h3>
+        <p id="scenarioSubtitle" class="subtitle"></p>
+        <p id="scenarioExplanation"></p>
+
+        <div class="versus">
+          <div class="fighter mine">
+            <p class="fighter-label">Tu Pokémon en combate</p>
+            <h4 id="myName">—</h4>
+            <p id="myTypes" class="types"></p>
+            <div class="hpbar" aria-hidden="true"><span id="myHpBar"></span></div>
+            <p class="hptext"><span id="myHpText">—</span> <span id="myStatus" class="badge" hidden></span></p>
+          </div>
+          <div class="vs" aria-hidden="true">VS</div>
+          <div class="fighter rival">
+            <p class="fighter-label">Rival</p>
+            <h4 id="oppName">—</h4>
+            <p id="oppTypes" class="types"></p>
+            <div class="hpbar rival-bar" aria-hidden="true"><span id="oppHpBar"></span></div>
+            <p class="hptext"><span id="oppHpText">—</span> <span id="oppStatus" class="badge" hidden></span></p>
+          </div>
+        </div>
+
+        <details class="sensitivity">
+          <summary>Experimento de sensibilidad: ¿qué pasaría si cambiara la vida?</summary>
+          <p>
+            Estos controles modifican solo dos de los 351 números de entrada (la vida de cada
+            Pokémon) y vuelven a preguntar a la red. Sirven para ver cómo reacciona el modelo,
+            pero <strong>no</strong> son un simulador: el resto de la situación no se recalcula.
+          </p>
+          <label>Tu vida: <output id="myHpOut"></output>
+            <input id="myHpRange" type="range" min="1" max="100" step="1">
+          </label>
+          <label>Vida del rival: <output id="oppHpOut"></output>
+            <input id="oppHpRange" type="range" min="1" max="100" step="1">
+          </label>
+          <button id="resetHp" class="btn btn-small" type="button">Restablecer la situación original</button>
+        </details>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="decisionTitulo">
+      <div class="card-head">
+        <h2 id="decisionTitulo">2 · Lo que decide la red</h2>
+        <p>
+          La red reparte un 100 % de probabilidad entre las 9 acciones posibles
+          (4 movimientos y 5 cambios de Pokémon). La barra más larga es la jugada que elegiría.
+        </p>
+      </div>
+
+      <div class="decision-summary" aria-live="polite">
+        <p class="chosen-label">Acción elegida</p>
+        <p id="chosenAction" class="chosen">Ejecutando el modelo…</p>
+        <p id="chosenWhy" class="chosen-why"></p>
+        <p class="value-line">
+          Valor estimado de la posición: <strong id="valueOut">—</strong>
+          <span id="valueHint" class="muted"></span>
+        </p>
+        <p class="muted small">
+          El valor es la estimación interna del crítico de la red (positivo = posición favorable,
+          negativo = desfavorable). No es una probabilidad de ganar.
+        </p>
+      </div>
+
+      <ol id="actions" class="actions"></ol>
+
+      <div class="run-row">
+        <button id="runBtn" class="btn btn-primary" type="button">Volver a ejecutar la inferencia</button>
+        <span id="runInfo" class="muted" role="status"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="comoTitulo">
+      <h2 id="comoTitulo">3 · Qué acaba de pasar, paso a paso</h2>
+      <ol class="steps">
+        <li><strong>La situación se convierte en números.</strong> Vida, tipos, estados, daño estimado de cada movimiento, banquillo e historial reciente se resumen en un vector de 351 valores entre 0 y 1.</li>
+        <li><strong>El navegador carga el archivo <code>.onnx</code></strong> (menos de medio megabyte) y el motor ONNX Runtime Web lo ejecuta con WebAssembly, en tu CPU.</li>
+        <li><strong>La red devuelve 9 puntuaciones</strong> y una estimación de la posición. Las acciones ilegales se descartan con una máscara y el resto se convierte en probabilidades.</li>
+        <li><strong>Nada sale de tu dispositivo.</strong> Tras la primera carga, la PWA funciona sin conexión.</li>
+      </ol>
+      <p class="muted">
+        Lo que falta para jugar partidas completas: portar a JavaScript el codificador que traduce un
+        combate real a esos 351 números y conectarlo con el motor de Pokémon Showdown. El cerebro ya
+        está aquí; falta el traductor en vivo.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <p>
+        Modelo y escenarios derivados de
+        <a href="https://github.com/FabioBuron/PokeBench" rel="noopener">FabioBuron/PokeBench</a>
+        (PokeBench-Ref). Proyecto educativo local, sin afiliación con Nintendo, Game Freak ni The Pokémon Company.
+        El repositorio de origen no declara licencia: ver el README antes de publicar.
+      </p>
+    </footer>
+  </main>
+
+  <script src="vendor/ort.wasm.min.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
